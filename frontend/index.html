@@ -13,10 +13,9 @@
         try {
           theme = storedTheme ? JSON.parse(storedTheme) : null;
         } catch {
-          // If parsing fails, fall back to null
           theme = null;
         }
-        
+
         if (
           theme === "dark" ||
           (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches)

@@ -1,9 +1,24 @@
 import { useRef, useEffect } from "react";
 import type { AllMessage } from "../../types";
-import { isChatMessage } from "../../types";
-import { ChatMessageComponent, LoadingComponent } from "../MessageComponents";
-
-// ELI5 Mode: Only show chat messages (user + assistant), hide all technical details
+import {
+  isChatMessage,
+  isSystemMessage,
+  isToolMessage,
+  isToolResultMessage,
+  isPlanMessage,
+  isThinkingMessage,
+  isTodoMessage,
+} from "../../types";
+import {
+  ChatMessageComponent,
+  SystemMessageComponent,
+  ToolMessageComponent,
+  ToolResultMessageComponent,
+  PlanMessageComponent,
+  ThinkingMessageComponent,
+  TodoMessageComponent,
+  LoadingComponent,
+} from "../MessageComponents";
 
 interface ChatMessagesProps {
   messages: AllMessage[];
@@ -14,24 +29,34 @@ export function ChatMessages({ messages, isLoading }: ChatMessagesProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll to bottom
   const scrollToBottom = () => {
     if (messagesEndRef.current && messagesEndRef.current.scrollIntoView) {
       messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
   };
 
-  // Auto-scroll when messages change
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
 
-  // ELI5 Mode: Filter to only show chat messages
-  const visibleMessages = messages.filter(isChatMessage);
-
   const renderMessage = (message: AllMessage, index: number) => {
     const key = `${message.timestamp}-${index}`;
-    if (isChatMessage(message)) {
+
+    // Technical messages: wrapped in .technical-message class for easy-mode hiding
+    if (isSystemMessage(message)) {
+      return <div key={key} className="technical-message"><SystemMessageComponent message={message} /></div>;
+    } else if (isToolMessage(message)) {
+      return <div key={key} className="technical-message"><ToolMessageComponent message={message} /></div>;
+    } else if (isToolResultMessage(message)) {
+      return <div key={key} className="technical-message"><ToolResultMessageComponent message={message} /></div>;
+    } else if (isPlanMessage(message)) {
+      return <div key={key} className="technical-message"><PlanMessageComponent message={message} /></div>;
+    } else if (isThinkingMessage(message)) {
+      return <div key={key} className="technical-message"><ThinkingMessageComponent message={message} /></div>;
+    } else if (isTodoMessage(message)) {
+      return <div key={key} className="technical-message"><TodoMessageComponent message={message} /></div>;
+    } else if (isChatMessage(message)) {
+      // Chat messages always visible
       return <ChatMessageComponent key={key} message={message} />;
     }
     return null;
@@ -42,13 +67,12 @@ export function ChatMessages({ messages, isLoading }: ChatMessagesProps) {
       ref={messagesContainerRef}
       className="flex-1 overflow-y-auto bg-white/70 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60 p-3 sm:p-6 mb-3 sm:mb-6 rounded-2xl shadow-sm backdrop-blur-sm flex flex-col"
     >
-      {visibleMessages.length === 0 ? (
+      {messages.length === 0 ? (
         <EmptyState />
       ) : (
         <>
-          {/* Spacer div to push messages to the bottom */}
           <div className="flex-1" aria-hidden="true"></div>
-          {visibleMessages.map(renderMessage)}
+          {messages.map(renderMessage)}
           {isLoading && <LoadingComponent />}
           <div ref={messagesEndRef} />
         </>
@@ -62,13 +86,13 @@ function EmptyState() {
     <div className="flex-1 flex items-center justify-center text-center text-slate-500 dark:text-slate-400">
       <div>
         <div className="text-6xl mb-6 opacity-60">
-          <span role="img" aria-label="plant icon">
-            🌱
+          <span role="img" aria-label="chat icon">
+            💬
           </span>
         </div>
-        <p className="text-lg font-medium">Ciao! Sono Ortensia</p>
+        <p className="text-lg font-medium">Start a conversation</p>
         <p className="text-sm mt-2 opacity-80">
-          Scrivi un messaggio per iniziare
+          Type your message below to begin
         </p>
       </div>
     </div>

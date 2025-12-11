@@ -1,3 +1,16 @@
 @import "tailwindcss";
 
 @variant dark (.dark &);
+
+/* Easy Mode: Hide technical messages when body has .easy-mode class */
+body.easy-mode .technical-message {
+  display: none !important;
+}
+
+/* Easy Mode: Hide header navigation elements */
+body.easy-mode .header-nav,
+body.easy-mode .project-selector,
+body.easy-mode .settings-button,
+body.easy-mode .history-button {
+  display: none !important;
+}
