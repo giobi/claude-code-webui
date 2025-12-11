@@ -1,36 +1,18 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { Suspense, lazy } from "react";
-import { ProjectSelector } from "./components/ProjectSelector";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { ChatPage } from "./components/ChatPage";
 import { SettingsProvider } from "./contexts/SettingsContext";
-import { isDevelopment } from "./utils/environment";
 
-// Lazy load DemoPage only in development
-const DemoPage = isDevelopment()
-  ? lazy(() =>
-      import("./components/DemoPage").then((module) => ({
-        default: module.DemoPage,
-      })),
-    )
-  : null;
+// ELI5 Mode: Skip project selector, go directly to fixed working directory
+const DEFAULT_WORKING_DIR = "/home/giobi/brain";
 
 function App() {
   return (
     <SettingsProvider>
       <Router>
         <Routes>
-          <Route path="/" element={<ProjectSelector />} />
+          {/* Redirect root to default project */}
+          <Route path="/" element={<Navigate to={`/projects${DEFAULT_WORKING_DIR}`} replace />} />
           <Route path="/projects/*" element={<ChatPage />} />
-          {DemoPage && (
-            <Route
-              path="/demo"
-              element={
-                <Suspense fallback={<div>Loading demo...</div>}>
-                  <DemoPage />
-                </Suspense>
-              }
-            />
-          )}
         </Routes>
       </Router>
     </SettingsProvider>
